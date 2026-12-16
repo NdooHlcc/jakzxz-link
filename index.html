@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JAKZXZ — Dark Obsidian Liquid Glass 3D</title>
+
+  <!-- =====================================================================
+       KONFIGURASI UTAMA (EDIT LINK, NAMA, BIO & PENGATURAN DI SINI)
+       ===================================================================== -->
+  <script>
+    const SITE_CONFIG = {
+      // 1. Identitas Profil
+      brandName: "JAKZXZ",
+      bioLine1: "All Link JAKZXZ",
+      bioLine2: "",
+
+      // Opsional: Masukkan URL foto profil (contoh: "https://link-foto.jpg").
+      // Biarkan kosong ("") untuk memakai logo monogram 3D bawaan.
+      avatarUrl: "https://i.ibb.co.com/d4DNgFRk/9820cb51950f171b404f6131409d815b.jpg",
+
+      // 2. Pengaturan 4 Tombol Link Utama (Yang Bisa Diklik)
+      links: {
+        telegram: {
+          title: "Telegram",
+          subtitle: "Admin JAKZXZ",
+          url: "https://t.me/ndooareuokayy"
+        },
+        telegramChannel: {
+          title: "Channel Telegram",
+          subtitle: "All Info JAKZXZ",
+          url: "https://t.me/infojakzxz"
+        },
+        tiktok: {
+          title: "TikTok",
+          subtitle: "TikTok JAKZXZ",
+          url: "https://www.tiktok.com/@username_kamu"
+        },
+        youtube: {
+          title: "YouTube",
+          subtitle: "YouTube JAKZXZ",
+          url: "https://www.youtube.com/@username_kamu"
+        }
+      },
+
+      // 3. Pengaturan Visual 3D & Footer
+      bubbleCount: 6, // Jumlah gelembung 3D di latar belakang (disarankan 5 - 8 agar tetap 60fps di HP)
+      copyrightText: "© 2026 JAKZXZ",
+      shareToastMessage: "Tautan profil berhasil disalin!"
+    };
+  </script>
+  <!-- ===================================================================== -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-obsidian: #070709;
+      --glass-bg: rgba(18, 18, 23, 0.44);
+      --glass-card-bg: rgba(24, 24, 30, 0.48);
+      --glass-card-hover: rgba(34, 34, 42, 0.65);
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      background-image: radial-gradient(circle at 50% 15%, #181820 0%, #09090C 55%, #050507 100%);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* WebGL Canvas Fullscreen */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Ambient Glow Overlay */
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.04) 0%, transparent 50%);
+    }
+
+    /* Main Layout Wrapper */
+    .viewport-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+    }
+
+    /* Dark Spatial Liquid Glass Main Card */
+    .glass-shell {
+      width: 100%;
+      max-width: 430px;
+      border-radius: 36px;
+      padding: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.38);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 30px 60px -15px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -16px 32px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Staggered Entrance Animation */
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      animation: liquidReveal 0.85s var(--ease-fluid) forwards;
+    }
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.13s; }
+    .stagger-3 { animation-delay: 0.21s; }
+    .stagger-4 { animation-delay: 0.29s; }
+    .stagger-5 { animation-delay: 0.37s; }
+    .stagger-6 { animation-delay: 0.45s; }
+    .stagger-7 { animation-delay: 0.53s; }
+
+    @keyframes liquidReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* 1. Header Identity */
+    .profile-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crystal-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.75),
+        rgba(255, 255, 255, 0.06) 35%,
+        rgba(255, 255, 255, 0.45) 65%,
+        rgba(255, 255, 255, 0.05) 85%,
+        rgba(255, 255, 255, 0.75)
+      );
+      padding: 1.5px;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: spinRing 11s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .avatar-core {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #2e2e38 0%, #121216 65%, #070709 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.7),
+        inset 0 2px 6px rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* Brand Title with Liquid Chrome Shimmer Effect */
+    .brand-title {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      background: linear-gradient(
+        110deg,
+        #9ca3af 0%,
+        #ffffff 24%,
+        #71717a 46%,
+        #ffffff 68%,
+        #d4d4d8 86%,
+        #9ca3af 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: chromeShimmer 4.8s linear infinite;
+      filter: drop-shadow(0 2px 12px rgba(255, 255, 255, 0.16));
+    }
+
+    @keyframes chromeShimmer {
+      to { background-position: 240% center; }
+    }
+
+    /* Pure White Bio Text */
+    .brand-bio {
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: #FFFFFF;
+      font-weight: 400;
+      max-width: 310px;
+      opacity: 0.96;
+    }
+
+    /* 2. Static Non-Clickable Platform Badges (Telegram, TikTok, YouTube) */
+    .platform-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .platform-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-top-color: rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FAFAFA;
+      pointer-events: none; /* Tidak dapat diklik sesuai permintaan */
+      user-select: none;
+    }
+
+    .platform-badge svg {
+      width: 19px;
+      height: 19px;
+      opacity: 0.92;
+    }
+
+    /* 3. Main Interactive Link Stack (4 Full Pill Buttons) */
+    .link-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 24px;
+    }
+
+    .glass-pill-btn {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px 1fr 36px;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 22px;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: var(--glass-card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-top: 1px solid rgba(255, 255, 255, 0.32);
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      transition:
+        transform 0.42s var(--ease-fluid),
+        background 0.35s var(--ease-fluid),
+        border-color 0.35s var(--ease-fluid),
+        box-shadow 0.42s var(--ease-fluid);
+    }
+
+    /* Crystal Light Sweep on Hover / Touch */
+    .glass-pill-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 35%,
+        rgba(255, 255, 255, 0.24) 50%,
+        rgba(255, 255, 255, 0.05) 65%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.7s var(--ease-fluid);
+      pointer-events: none;
+    }
+
+    .glass-pill-btn:hover::before,
+    .glass-pill-btn:active::before {
+      left: 150%;
+    }
+
+    /* Magnetic 3D Lift & Press */
+    .glass-pill-btn:hover {
+      transform: translateY(-3px) scale(1.015);
+      background: var(--glass-card-hover);
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 16px 32px -8px rgba(0, 0, 0, 0.72),
+        0 0 20px rgba(255, 255, 255, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.32);
+    }
+
+    .glass-pill-btn:active {
+      transform: translateY(0) scale(0.97);
+      transition-duration: 0.14s;
+    }
+
+    /* Left Icon Box */
+    .btn-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.32);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: transform 0.42s var(--ease-fluid), background 0.35s var(--ease-fluid);
+    }
+
+    .btn-icon-box svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .glass-pill-btn:hover .btn-icon-box {
+      transform: scale(1.07) rotate(-4deg);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Center Text */
+    .btn-text-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .btn-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #FAFAFA;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .btn-subtitle {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Integrated Right Circular Arrow (Clean & Symmetrical) */
+    .btn-arrow-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E4E4E7;
+      transition:
+        transform 0.42s var(--ease-fluid),
+        background 0.35s var(--ease-fluid),
+        border-color 0.35s var(--ease-fluid),
+        color 0.35s var(--ease-fluid);
+    }
+
+    .btn-arrow-circle svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.42s var(--ease-fluid);
+    }
+
+    .glass-pill-btn:hover .btn-arrow-circle {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #FFFFFF;
+    }
+
+    .glass-pill-btn:hover .btn-arrow-circle svg {
+      transform: translate(2px, -2px);
+    }
+
+    /* 4. Footer & Share Button */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .copyright-text {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.34);
+      color: #FAFAFA;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        transform 0.38s var(--ease-fluid),
+        background 0.3s var(--ease-fluid),
+        border-color 0.3s var(--ease-fluid);
+    }
+
+    .share-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .share-btn:active {
+      transform: scale(0.96);
+    }
+
+    .share-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Floating Dark Glass Toast */
+    .glass-toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translate(-50%, 24px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(22, 22, 28, 0.82);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition:
+        opacity 0.4s var(--ease-fluid),
+        transform 0.4s var(--ease-fluid);
+    }
+
+    .glass-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .toast-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 10px #FFFFFF;
+    }
+
+    @media (max-width: 380px) {
+      .glass-shell {
+        padding: 22px 18px;
+        border-radius: 30px;
+      }
+      .brand-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- WebGL 3D Bubble Background -->
+  <canvas id="webgl-canvas"></canvas>
+  <div class="ambient-vignette"></div>
+
+  <!-- Main Content -->
+  <main class="viewport-wrapper">
+    <section class="glass-shell">
+
+      <!-- 1. Header Identity (No Checkmark) -->
+      <header class="profile-header stagger-item stagger-1">
+        <div class="avatar-stage">
+          <div class="crystal-ring"></div>
+          <div class="avatar-core" id="avatar-container">
+            <img id="avatar-img" alt="JAKZXZ Avatar" />
+            <!-- Default 3D Monogram Emblem -->
+            <svg id="avatar-monogram" width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chromeGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="45%" stop-color="#A1A1AA" />
+                  <stop offset="75%" stop-color="#FFFFFF" />
+                  <stop offset="100%" stop-color="#52525B" />
+                </linearGradient>
+              </defs>
+              <path d="M24 4L41 14V34L24 44L7 34V14L24 4Z" stroke="url(#chromeGrad)" stroke-width="2" fill="rgba(255,255,255,0.03)" />
+              <path d="M27 14V27.5C27 30.5 24.8 32.5 21.8 32.5C19.5 32.5 17.8 31.3 17 29.5" stroke="url(#chromeGrad)" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="31.5" cy="16.5" r="2" fill="#FFFFFF" />
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="brand-title" id="ui-brand-name">JAKZXZ</h1>
+        <p class="brand-bio" id="ui-brand-bio">
+          Creative Developer &amp; WebGL Specialist.<br />
+          Sculpting dark spatial interfaces &amp; 3D fluid motion.
+        </p>
+      </header>
+
+      <!-- 2. Static Non-Clickable Platform Icons (Telegram, TikTok, YouTube) -->
+      <div class="platform-dock stagger-item stagger-2" aria-hidden="true">
+        <!-- Telegram -->
+        <div class="platform-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.6-1.5z"/>
+          </svg>
+        </div>
+        <!-- TikTok -->
+        <div class="platform-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </div>
+        <!-- YouTube -->
+        <div class="platform-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="4" />
+            <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3. Main Interactive Link Stack (4 Full Pill Buttons) -->
+      <nav class="link-stack" aria-label="Primary Links">
+        <!-- Button 1: Telegram -->
+        <a id="link-telegram" href="https://t.me/username_kamu" target="_blank" rel="noopener noreferrer" class="glass-pill-btn stagger-item stagger-3">
+          <div class="btn-icon-box">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.6-1.5z"/>
+            </svg>
+          </div>
+          <div class="btn-text-group">
+            <span class="btn-title" id="title-telegram">Telegram</span>
+            <span class="btn-subtitle" id="sub-telegram">Direct message &amp; personal contact</span>
+          </div>
+          <div class="btn-arrow-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="8 7 17 7 17 16"></polyline>
+            </svg>
+          </div>
+        </a>
+
+        <!-- Button 2: Channel Telegram (Same Telegram Icon) -->
+        <a id="link-channel" href="https://t.me/channel_kamu" target="_blank" rel="noopener noreferrer" class="glass-pill-btn stagger-item stagger-4">
+          <div class="btn-icon-box">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21.5 3.5L2.5 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 11.3-7.1c.5-.3 1-.1.6.2l-9.2 8.3-.3 5c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.6-1.5z"/>
+            </svg>
+          </div>
+          <div class="btn-text-group">
+            <span class="btn-title" id="title-channel">Channel Telegram</span>
+            <span class="btn-subtitle" id="sub-channel">Official updates &amp; community</span>
+          </div>
+          <div class="btn-arrow-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="8 7 17 7 17 16"></polyline>
+            </svg>
+          </div>
+        </a>
+
+        <!-- Button 3: TikTok -->
+        <a id="link-tiktok" href="https://www.tiktok.com/@username_kamu" target="_blank" rel="noopener noreferrer" class="glass-pill-btn stagger-item stagger-5">
+          <div class="btn-icon-box">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+            </svg>
+          </div>
+          <div class="btn-text-group">
+            <span class="btn-title" id="title-tiktok">TikTok</span>
+            <span class="btn-subtitle" id="sub-tiktok">Short-form 3D motion &amp; UI showcase</span>
+          </div>
+          <div class="btn-arrow-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="8 7 17 7 17 16"></polyline>
+            </svg>
+          </div>
+        </a>
+
+        <!-- Button 4: YouTube -->
+        <a id="link-youtube" href="https://www.youtube.com/@username_kamu" target="_blank" rel="noopener noreferrer" class="glass-pill-btn stagger-item stagger-6">
+          <div class="btn-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="4" />
+              <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div class="btn-text-group">
+            <span class="btn-title" id="title-youtube">YouTube</span>
+            <span class="btn-subtitle" id="sub-youtube">Full tutorials &amp; WebGL breakdowns</span>
+          </div>
+          <div class="btn-arrow-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="8 7 17 7 17 16"></polyline>
+            </svg>
+          </div>
+        </a>
+      </nav>
+
+      <!-- 4. Footer & Share Profile -->
+      <footer class="card-footer stagger-item stagger-7">
+        <span class="copyright-text" id="ui-copyright">© 2026 JAKZXZ</span>
+        <button type="button" class="share-btn" id="share-profile-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span>Share Profile</span>
+        </button>
+      </footer>
+
+    </section>
+  </main>
+
+  <!-- Floating Dark Glass Toast -->
+  <div class="glass-toast" id="glass-toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toast-message">Tautan profil berhasil disalin!</span>
+  </div>
+
+  <!-- Apply SITE_CONFIG to UI Immediately -->
+  <script>
+    (function applySiteConfig() {
+      if (typeof SITE_CONFIG === "undefined") return;
+
+      document.title = SITE_CONFIG.brandName + " — Link in Bio";
+      document.getElementById("ui-brand-name").textContent = SITE_CONFIG.brandName;
+
+      const bioEl = document.getElementById("ui-brand-bio");
+      bioEl.innerHTML = "";
+      bioEl.appendChild(document.createTextNode(SITE_CONFIG.bioLine1));
+      bioEl.appendChild(document.createElement("br"));
+      bioEl.appendChild(document.createTextNode(SITE_CONFIG.bioLine2));
+
+      if (SITE_CONFIG.avatarUrl && SITE_CONFIG.avatarUrl.trim() !== "") {
+        const imgEl = document.getElementById("avatar-img");
+        const monoEl = document.getElementById("avatar-monogram");
+        imgEl.src = SITE_CONFIG.avatarUrl;
+        imgEl.style.display = "block";
+        monoEl.style.display = "none";
+      }
+
+      const mapLink = (idPrefix, data) => {
+        if (!data) return;
+        const anchor = document.getElementById("link-" + idPrefix);
+        const title = document.getElementById("title-" + idPrefix);
+        const sub = document.getElementById("sub-" + idPrefix);
+        if (anchor) anchor.href = data.url;
+        if (title) title.textContent = data.title;
+        if (sub) sub.textContent = data.subtitle;
+      };
+
+      mapLink("telegram", SITE_CONFIG.links.telegram);
+      mapLink("channel", SITE_CONFIG.links.telegramChannel);
+      mapLink("tiktok", SITE_CONFIG.links.tiktok);
+      mapLink("youtube", SITE_CONFIG.links.youtube);
+
+      document.getElementById("ui-copyright").textContent = SITE_CONFIG.copyrightText;
+      document.getElementById("toast-message").textContent = SITE_CONFIG.shareToastMessage;
+
+      // Share Button + Toast Logic (Compatible with Mobile WebView & HTTPS)
+      const shareBtn = document.getElementById("share-profile-btn");
+      const toastEl = document.getElementById("glass-toast");
+      let toastTimer = null;
+
+      function triggerToast() {
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
+
+      shareBtn.addEventListener("click", async () => {
+        const shareUrl = window.location.href;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareUrl);
+          } else {
+            const tempInput = document.createElement("input");
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+          }
+        } catch (_) {}
+        triggerToast();
+      });
+    })();
+  </script>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- WebGL 3D Organic Bubble & Liquid Chrome Engine -->
+  <script>
+    (function initWebGLBubbles() {
+      if (typeof THREE === "undefined") return;
+
+      const canvas = document.getElementById("webgl-canvas");
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance"
+      });
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 12);
+
+      // Procedural High-Contrast Studio Reflection Map (Prevents Black Reflections)
+      function createStudioEnvTexture() {
+        const envCanvas = document.createElement("canvas");
+        envCanvas.width = 512;
+        envCanvas.height = 256;
+        const ctx = envCanvas.getContext("2d");
+
+        // Deep obsidian studio backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, 256);
+        bgGrad.addColorStop(0, "#27272A");
+        bgGrad.addColorStop(0.5, "#09090B");
+        bgGrad.addColorStop(1, "#18181B");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Bright studio softbox rings & rim highlights
+        const softboxes = [
+          { x: 110, y: 55, r: 65, color: "rgba(255, 255, 255, 0.95)" },
+          { x: 390, y: 65, r: 58, color: "rgba(228, 228, 231, 0.85)" },
+          { x: 256, y: 195, r: 75, color: "rgba(161, 161, 170, 0.65)" },
+          { x: 60, y: 170, r: 42, color: "rgba(255, 255, 255, 0.7)" },
+          { x: 455, y: 165, r: 48, color: "rgba(255, 255, 255, 0.75)" }
+        ];
+
+        softboxes.forEach((box) => {
+          const rad = ctx.createRadialGradient(box.x, box.y, 2, box.x, box.y, box.r);
+          rad.addColorStop(0, box.color);
+          rad.addColorStop(0.45, "rgba(255, 255, 255, 0.25)");
+          rad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = rad;
+          ctx.beginPath();
+          ctx.arc(box.x, box.y, box.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Crisp equatorial light band for bubble rim reflection
+        const bandGrad = ctx.createLinearGradient(0, 112, 0, 144);
+        bandGrad.addColorStop(0, "rgba(255,255,255,0)");
+        bandGrad.addColorStop(0.5, "rgba(255,255,255,0.45)");
+        bandGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = bandGrad;
+        ctx.fillRect(0, 112, 512, 32);
+
+        const texture = new THREE.CanvasTexture(envCanvas);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        return texture;
+      }
+
+      const envMap = createStudioEnvTexture();
+      scene.environment = envMap;
+
+      // Three-Point Studio Lighting
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      keyLight.position.set(6, 8, 7);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xe4e4e7, 1.8);
+      rimLight.position.set(-7, -5, 5);
+      scene.add(rimLight);
+
+      const topPoint = new THREE.PointLight(0xffffff, 1.6, 25);
+      topPoint.position.set(0, 6, 6);
+      scene.add(topPoint);
+
+      // 3D Bubble Materials (Silver Chrome, Pearl Crystal, Smoked Obsidian)
+      const materials = [
+        new THREE.MeshPhysicalMaterial({
+          color: 0xd4d4d8,
+          metalness: 0.85,
+          roughness: 0.08,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.05,
+          envMap: envMap,
+          envMapIntensity: 1.6
+        }),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x3f3f46,
+          metalness: 0.72,
+          roughness: 0.1,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          envMap: envMap,
+          envMapIntensity: 1.8
+        }),
+        new THREE.MeshPhysicalMaterial({
+          color: 0xf4f4f5,
+          metalness: 0.9,
+          roughness: 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          envMap: envMap,
+          envMapIntensity: 1.5
+        })
+      ];
+
+      // Create Organic 3D Bubbles
+      const bubbles = [];
+      const totalBubbles = Math.min(Math.max(SITE_CONFIG.bubbleCount || 7, 3), 12);
+
+      const presets = [
+        { x: -2.4, y: 2.9, z: -0.5, r: 1.35, speed: 0.75, amp: 0.09 },
+        { x: 2.5, y: 2.1, z: -1.2, r: 1.55, speed: 0.62, amp: 0.11 },
+        { x: -2.3, y: -2.4, z: -0.8, r: 1.45, speed: 0.68, amp: 0.10 },
+        { x: 2.4, y: -2.8, z: -0.4, r: 1.25, speed: 0.82, amp: 0.08 },
+        { x: 0.1, y: 3.8, z: -2.2, r: 1.10, speed: 0.90, amp: 0.07 },
+        { x: -0.3, y: -3.9, z: -1.8, r: 1.20, speed: 0.78, amp: 0.08 },
+        { x: 0.0, y: 0.2, z: -2.6, r: 1.75, speed: 0.55, amp: 0.12 }
+      ];
+
+      for (let i = 0; i < totalBubbles; i++) {
+        const p = presets[i % presets.length];
+        const geo = new THREE.SphereGeometry(p.r, 48, 48);
+        const posAttr = geo.attributes.position;
+        const basePositions = new Float32Array(posAttr.array.length);
+        basePositions.set(posAttr.array);
+
+        const mesh = new THREE.Mesh(geo, materials[i % materials.length]);
+        mesh.position.set(p.x, p.y, p.z);
+        scene.add(mesh);
+
+        bubbles.push({
+          mesh,
+          geo,
+          basePositions,
+          basePos: new THREE.Vector3(p.x, p.y, p.z),
+          speed: p.speed,
+          amp: p.amp,
+          phase: i * 1.37
+        });
+      }
+
+      // Pointer & Touch Parallax Tracking
+      const targetPointer = { x: 0, y: 0 };
+      const currentPointer = { x: 0, y: 0 };
+
+      function updatePointer(clientX, clientY) {
+        targetPointer.x = (clientX / window.innerWidth) * 2 - 1;
+        targetPointer.y = -(clientY / window.innerHeight) * 2 + 1;
+      }
+
+      window.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      // Responsive Resize
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // 60fps Animation Loop
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        // Smooth lerp damping
+        currentPointer.x += (targetPointer.x - currentPointer.x) * 0.05;
+        currentPointer.y += (targetPointer.y - currentPointer.y) * 0.05;
+
+        camera.position.x = currentPointer.x * 0.75;
+        camera.position.y = currentPointer.y * 0.55;
+        camera.lookAt(0, 0, 0);
+
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          const posAttr = b.geo.attributes.position;
+          const arr = posAttr.array;
+          const base = b.basePositions;
+          const time = t * b.speed + b.phase;
+
+          // Organic liquid bubble surface wobble
+          for (let j = 0; j < arr.length; j += 3) {
+            const vx = base[j];
+            const vy = base[j + 1];
+            const vz = base[j + 2];
+
+            const wave =
+              Math.sin(vx * 2.1 + time * 1.4) *
+              Math.cos(vy * 2.1 + time * 1.1) *
+              Math.sin(vz * 2.1 + time * 1.3);
+
+            const scale = 1 + wave * b.amp;
+            arr[j] = vx * scale;
+            arr[j + 1] = vy * scale;
+            arr[j + 2] = vz * scale;
+          }
+          posAttr.needsUpdate = true;
+          b.geo.computeVertexNormals();
+
+          // Gentle floating orbit + pointer attraction
+          b.mesh.position.x = b.basePos.x + Math.sin(time * 0.7) * 0.32 + currentPointer.x * 0.45;
+          b.mesh.position.y = b.basePos.y + Math.cos(time * 0.6) * 0.36 + currentPointer.y * 0.45;
+          b.mesh.rotation.y += 0.004;
+          b.mesh.rotation.x += 0.002;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
