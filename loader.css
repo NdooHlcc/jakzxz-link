@@ -1,0 +1,238 @@
+/* =========================================================================
+   JAKZXZ LOADING SCREEN — SILKY DISSOLVE LIQUID GLASS
+   ========================================================================= */
+
+.jakzxz-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(16, 1, 5, 0.34);
+  will-change: opacity, transform, filter;
+  transition:
+    opacity 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jakzxz-loader.is-hidden {
+  opacity: 0;
+  transform: scale(1.03);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.loader-glass-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 318px;
+  padding: 34px 26px 30px;
+  border-radius: 34px;
+  overflow: hidden;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.07) 46%,
+    rgba(255, 190, 208, 0.05) 75%,
+    rgba(22, 2, 8, 0.28) 100%
+  );
+  backdrop-filter: blur(18px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(1.06);
+
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-left: 1.5px solid rgba(255, 255, 255, 0.54);
+  box-shadow:
+    0 28px 60px rgba(10, 0, 3, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.72),
+    inset 1.5px 0 2px rgba(255, 255, 255, 0.38),
+    inset 0 -14px 28px rgba(255, 195, 212, 0.09);
+  animation: loaderCardFloatIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jakzxz-loader.is-hidden .loader-glass-card {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+}
+
+.loader-glass-card::after {
+  content: "";
+  position: absolute;
+  top: -32%;
+  left: -32%;
+  width: 115%;
+  height: 85%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 44%,
+    transparent 70%
+  );
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+@keyframes loaderCardFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.loader-emblem {
+  width: 68px;
+  height: 68px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 12px 24px rgba(12, 0, 4, 0.52),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.62);
+  animation: loaderEmblemFloat 2.4s ease-in-out infinite alternate;
+}
+
+.loader-emblem img {
+  display: none;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.loader-emblem.is-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+@keyframes loaderEmblemFloat {
+  from { transform: translateY(0) scale(0.97); }
+  to { transform: translateY(-4px) scale(1.03); }
+}
+
+.loader-brand {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  background: linear-gradient(
+    110deg,
+    #d4d4d8 0%,
+    #ffffff 28%,
+    #a1a1aa 52%,
+    #ffffff 76%,
+    #f4f4f5 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    loaderTextSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    loaderChromeFlow 2.6s linear infinite;
+}
+
+@keyframes loaderTextSettle {
+  from {
+    letter-spacing: 0.26em;
+    opacity: 0.45;
+  }
+  to {
+    letter-spacing: 0.05em;
+    opacity: 1;
+  }
+}
+
+@keyframes loaderChromeFlow {
+  to { background-position: 220% center; }
+}
+
+/* Status Text dengan Animasi Shimmer Samar-Samar & Breathing Glow */
+.loader-status {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 228, 235, 0.42) 0%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(255, 228, 235, 0.42) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  will-change: background-position, opacity, letter-spacing;
+  animation:
+    loaderStatusShimmer 2.4s ease-in-out infinite,
+    loaderStatusBreathe 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes loaderStatusShimmer {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+@keyframes loaderStatusBreathe {
+  0% {
+    opacity: 0.68;
+    letter-spacing: 0.13em;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.05));
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.165em;
+    filter: drop-shadow(0 0 8px rgba(255, 230, 238, 0.35));
+  }
+}
+
+.loader-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+  margin-bottom: 9px;
+}
+
+.loader-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 215, 225, 0.85) 0%, #ffffff 60%, #ffffff 100%);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+  transition: width 0.08s linear;
+}
+
+.loader-percent {
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+}
